@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>A vista — trening mówienia o ekonomii i świecie</title>
+<meta name="description" content="Wylosuj niebanalne zjawisko z ekonomii, finansów i świata — doczytaj albo mów z marszu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0D1411;
+    --surface:#141D18;
+    --surface2:#1B2721;
+    --line:#27392F;
+    --line-soft:#1F2E27;
+    --ink:#EDF2EC;
+    --body:#C9D4CB;
+    --muted:#93A597;
+    --accent:#E3B44C;
+    --accent-soft:rgba(227,180,76,.14);
+    --accent-ink:#1D1605;
+    --danger:#E07A63;
+    --ok:#8FC98F;
+    --radius:14px;
+    --font-display:"Spectral", Georgia, serif;
+    --font-body:"IBM Plex Sans", system-ui, sans-serif;
+    --font-mono:"IBM Plex Mono", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--body);
+    font-family:var(--font-body);
+    font-size:16px;
+    line-height:1.55;
+    min-height:100dvh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:28px 20px 56px}
+
+  /* ── header ─────────────────────────── */
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:34px}
+  .wordmark{font-family:var(--font-display);font-weight:600;font-size:1.5rem;color:var(--ink);letter-spacing:.01em}
+  .wordmark em{font-style:italic;color:var(--accent)}
+  .tagline{color:var(--muted);font-size:.86rem;margin-top:2px}
+  .sound-btn{
+    background:none;border:1px solid var(--line);color:var(--muted);
+    font-family:var(--font-mono);font-size:.78rem;padding:7px 12px;border-radius:99px;cursor:pointer;
+    transition:color .15s,border-color .15s;white-space:nowrap;
+  }
+  .sound-btn:hover{color:var(--ink);border-color:var(--muted)}
+  .sound-btn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+
+  /* ── mode switch ────────────────────── */
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .mode{
+    text-align:left;background:var(--surface);border:1px solid var(--line-soft);
+    border-radius:var(--radius);padding:14px 16px;cursor:pointer;color:var(--body);
+    transition:border-color .15s,background .15s;font-family:var(--font-body);
+  }
+  .mode:hover{border-color:var(--line)}
+  .mode[aria-pressed="true"]{border-color:var(--accent);background:var(--surface2)}
+  .mode .m-name{font-weight:600;color:var(--ink);font-size:1rem}
+  .mode[aria-pressed="true"] .m-name{color:var(--accent)}
+  .mode .m-desc{font-size:.8rem;color:var(--muted);margin-top:2px}
+
+  /* ── chips ──────────────────────────── */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .chip{
+    background:none;border:1px solid var(--line);color:var(--muted);
+    border-radius:99px;padding:6px 13px;font-size:.82rem;cursor:pointer;
+    font-family:var(--font-body);transition:all .15s;
+  }
+  .chip:hover{color:var(--ink);border-color:var(--muted)}
+  .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .section-label{
+    font-family:var(--font-mono);font-size:.72rem;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.08em;margin:22px 0 9px;
+  }
+
+  /* ── time chips ─────────────────────── */
+  .time-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .time-row .t-label{font-size:.84rem;color:var(--muted);min-width:110px}
+  .time-row .chip{font-family:var(--font-mono);font-size:.78rem;padding:5px 11px}
+
+  /* ── topic card ─────────────────────── */
+  .card{
+    background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);
+    padding:30px 28px;margin:26px 0 14px;min-height:190px;
+    display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;
+  }
+  .card .cat{
+    font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:10px;
+  }
+  .card .term{
+    font-family:var(--font-display);font-weight:500;color:var(--ink);
+    font-size:clamp(1.6rem, 5.2vw, 2.35rem);line-height:1.12;text-wrap:balance;margin:0 0 12px;
+  }
+  .card .task{font-size:.95rem;color:var(--body);max-width:56ch}
+  .card .empty{
+    font-family:var(--font-display);font-style:italic;font-size:1.25rem;color:var(--muted);
+    text-align:center;margin:24px 0;
+  }
+  .hint-btn{
+    align-self:flex-start;margin-top:16px;background:none;border:none;cursor:pointer;
+    color:var(--muted);font-size:.84rem;padding:0;font-family:var(--font-body);
+    border-bottom:1px dotted var(--muted);transition:color .15s;
+  }
+  .hint-btn:hover{color:var(--ink)}
+  .hint{margin-top:12px;font-size:.9rem;color:var(--muted);border-top:1px solid var(--line-soft);padding-top:12px;max-width:60ch}
+  .hidden{display:none !important}
+
+  /* ── research panel (deep work) ─────── */
+  .research{
+    border:1px dashed var(--line);border-radius:var(--radius);
+    padding:14px 18px;margin:0 0 20px;
+  }
+  .research .r-label{
+    font-family:var(--font-mono);font-size:.72rem;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.08em;margin-bottom:9px;
+  }
+  .research .r-links{display:flex;flex-wrap:wrap;gap:8px}
+  .research a{
+    text-decoration:none;color:var(--body);border:1px solid var(--line);
+    border-radius:99px;padding:6px 13px;font-size:.82rem;transition:all .15s;
+  }
+  .research a:hover{color:var(--accent);border-color:var(--accent)}
+  .research .r-note{font-size:.78rem;color:var(--muted);margin:10px 0 0}
+
+  /* ── timer ──────────────────────────── */
+  .stage{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 4px}
+  .ring-wrap{position:relative;width:230px;height:230px}
+  .ring-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .guilloche{position:absolute;inset:-26px;pointer-events:none;opacity:.5}
+  .guilloche svg{transform:none}
+  .ring-bg{fill:none;stroke:var(--line-soft);stroke-width:5}
+  .ring-fg{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;transition:stroke .3s}
+  .ring-fg.prep{stroke:var(--muted)}
+  .ring-fg.danger{stroke:var(--danger)}
+  .ring-center{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  }
+  .phase{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .clock{font-family:var(--font-mono);font-size:2.7rem;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+  .clock.danger{color:var(--danger)}
+
+  /* ── buttons ────────────────────────── */
+  .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+  .btn{
+    font-family:var(--font-body);font-size:.95rem;font-weight:600;cursor:pointer;
+    border-radius:99px;padding:12px 26px;border:1px solid var(--line);
+    background:none;color:var(--body);transition:all .15s;
+  }
+  .btn:hover{border-color:var(--muted);color:var(--ink)}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn-primary:hover{background:#EFC463;border-color:#EFC463;color:var(--accent-ink)}
+  .btn-ghost{border-color:transparent;color:var(--muted);font-weight:400;font-size:.87rem}
+  .btn-ghost:hover{border-color:transparent}
+  .done-note{
+    text-align:center;font-family:var(--font-display);font-style:italic;font-size:1.15rem;
+    color:var(--ok);margin-top:14px;
+  }
+
+  footer{
+    margin-top:44px;padding-top:18px;border-top:1px solid var(--line-soft);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-size:.78rem;color:var(--muted);font-family:var(--font-mono);
+  }
+  kbd{
+    border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-family:var(--font-mono);
+    font-size:.74rem;color:var(--body);
+  }
+  a{color:var(--muted)}
+
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  @media (max-width:600px){
+    .modes{grid-template-columns:1fr}
+    .card{padding:24px 20px}
+    .ring-wrap{width:200px;height:200px}
+    .clock{font-size:2.3rem}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="wordmark">A&nbsp;<em>vista</em></div>
+      <div class="tagline">Wylosuj zjawisko, którego się nie zna. I mów.</div>
+    </div>
+    <button class="sound-btn" id="soundBtn" aria-pressed="true">dźwięk: wł</button>
+  </header>
+
+  <div class="modes" role="group" aria-label="Tryb ćwiczenia">
+    <button class="mode" id="modeFlash" aria-pressed="true">
+      <div class="m-name">Z marszu</div>
+      <div class="m-desc">Chwila na zebranie myśli i krótka wypowiedź.</div>
+    </button>
+    <button class="mode" id="modePrez" aria-pressed="false">
+      <div class="m-name">Prezentacja</div>
+      <div class="m-desc">Kilka minut na plan, potem dłuższe wystąpienie.</div>
+    </button>
+    <button class="mode" id="modeDeep" aria-pressed="false">
+      <div class="m-name">Deep work</div>
+      <div class="m-desc">Research w źródłach, potem wypowiedź eksperta.</div>
+    </button>
+  </div>
+
+  <div class="section-label">Kategorie</div>
+  <div class="chips" id="catChips" role="group" aria-label="Kategorie tematów"></div>
+
+  <div class="section-label">Czas</div>
+  <div class="time-row">
+    <span class="t-label" id="prepLabel">Przygotowanie</span>
+    <span class="chips" id="prepChips" role="group" aria-label="Czas przygotowania"></span>
+  </div>
+  <div class="time-row">
+    <span class="t-label">Wypowiedź</span>
+    <span class="chips" id="talkChips" role="group" aria-label="Czas wypowiedzi"></span>
+  </div>
+
+  <section class="card" id="card" aria-live="polite">
+    <p class="empty" id="emptyMsg">Wylosuj pierwsze zjawisko i sprawdź,<br>ile potrafisz o nim powiedzieć.</p>
+    <div id="topicBox" class="hidden">
+      <div class="cat" id="topicCat"></div>
+      <h2 class="term" id="topicTerm"></h2>
+      <p class="task" id="topicTask"></p>
+      <button class="hint-btn" id="hintBtn">Pokaż podpowiedź</button>
+      <p class="hint hidden" id="hintText"></p>
+    </div>
+  </section>
+
+  <div class="research hidden" id="research">
+    <div class="r-label">Doczytaj w źródłach</div>
+    <div class="r-links" id="researchLinks"></div>
+    <p class="r-note">Rób notatki na kartce. Gdy zacznie się wypowiedź, linki znikną.</p>
+  </div>
+
+  <div class="stage hidden" id="stage">
+    <div class="ring-wrap">
+      <div class="guilloche" id="guilloche"></div>
+      <svg viewBox="0 0 230 230" aria-hidden="true">
+        <circle class="ring-bg" cx="115" cy="115" r="104"></circle>
+        <circle class="ring-fg" id="ringFg" cx="115" cy="115" r="104"></circle>
+      </svg>
+      <div class="ring-center">
+        <div class="phase" id="phaseLabel">przygotowanie</div>
+        <div class="clock" id="clock">0:00</div>
+      </div>
+    </div>
+    <p class="done-note hidden" id="doneNote">Koniec czasu. Jak poszło?</p>
+  </div>
+
+  <div class="actions" id="actions">
+    <button class="btn btn-primary" id="drawBtn">Losuj temat</button>
+  </div>
+
+  <footer>
+    <span><kbd>Spacja</kbd> start / pauza &nbsp; <kbd>N</kbd> nowy temat</span>
+    <span>inspirowane <a href="https://www.unprompted.cool/" target="_blank" rel="noopener">unprompted.cool</a></span>
+  </footer>
+</div>
+
+<script>
+/* ────────────────────────── dane ────────────────────────── */
+const CATS = {
+  teorie: "Teorie i spory ekonomiczne",
+  makro:  "Makro i paradoksy",
+  fin:    "Finanse i rynki",
+  ksieg:  "Księgowość i oszustwa",
+  res:    "Restrukturyzacja i upadłość",
+  swiat:  "Nauka, polityka, umysł",
+};
+
+const GENERIC_TASKS = [
+  "Wyjaśnij zjawisko własnymi słowami i podaj przykład, który je ilustruje.",
+  "Wytłumacz to tak, żeby zrozumiał licealista, który nie miał ekonomii.",
+  "Przedstaw zjawisko oraz najmocniejszą krytykę lub kontrprzykład wobec niego.",
+  "Wyjaśnij mechanizm krok po kroku, jakbyś prowadził zajęcia.",
+  "Opisz zjawisko i powiedz, gdzie widzisz je we współczesnej Polsce lub na świecie.",
+];
+
+/* {c: kategoria, t: termin, h: podpowiedź, p: zadanie (opcjonalne), en: hasło do źródeł EN (opcjonalne)} */
+const TOPICS = [
+  // ── TEORIE I SPORY ──
+  {c:"teorie", t:"Konflikt wizji (Sowell)", en:"A Conflict of Visions Sowell", h:"Wizja skrępowana zakłada niedoskonałą naturę ludzką i kompromisy, nieskrępowana wierzy w naprawialność człowieka i rozwiązania.", p:"Opisz obie wizje i przypisz do nich dwa współczesne spory polityczne."},
+  {c:"teorie", t:"Hipoteza dochodu permanentnego (Friedman)", en:"permanent income hypothesis", h:"Konsumpcja zależy od oczekiwanego dochodu całego życia, nie od bieżącej wypłaty, więc jednorazowe transfery słabo pobudzają wydatki.", p:"Wyjaśnij hipotezę i wyprowadź z niej wniosek o skuteczności jednorazowych dodatków."},
+  {c:"teorie", t:"Długie i zmienne opóźnienia (Friedman)", en:"long and variable lags monetary policy", h:"Polityka pieniężna działa z opóźnieniem nawet 12–24 miesięcy, więc bank centralny łatwo przestrzeliwuje w obie strony.", p:"Wyjaśnij, czemu opóźnienia utrudniają walkę z inflacją, i użyj metafory prysznica z opóźnioną wodą."},
+  {c:"teorie", t:"Zwierzęce instynkty (Keynes)", en:"animal spirits Keynes", h:"Inwestycje napędza spontaniczny optymizm i nastrój, nie sama zimna kalkulacja rachunkowa.", p:"Wyjaśnij pojęcie i pokaż, jak tłumaczy fale boomów oraz zapaści inwestycyjnych."},
+  {c:"teorie", t:"Konkurs piękności Keynesa", en:"Keynesian beauty contest", h:"Na giełdzie nie wybieramy najlepszej spółki, tylko zgadujemy, co inni pomyślą o tym, co pomyślą inni.", p:"Opowiedz oryginalną metaforę konkursu z gazety i przełóż ją na wyceny giełdowe."},
+  {c:"teorie", t:"Paradoks oszczędzania (Keynes)", en:"paradox of thrift", h:"Gdy wszyscy naraz zwiększają oszczędności, popyt spada, a łączne dochody i oszczędności mogą się skurczyć.", p:"Wyjaśnij mechanizm i wskaż, kiedy ten paradoks działa, a kiedy nie."},
+  {c:"teorie", t:"Koszty menu (Mankiw)", en:"menu costs", h:"Drobne koszty zmiany cenników usztywniają ceny, a lepkie ceny sprawiają, że polityka pieniężna ma realne skutki.", p:"Wyjaśnij, jak drobiazg w skali firmy urasta do fundamentu nowej ekonomii keynesowskiej."},
+  {c:"teorie", t:"Krytyka Lucasa", en:"Lucas critique", h:"Gdy zmienia się reguła polityki, ludzie zmieniają zachowania, więc modele oparte na danych historycznych przestają działać.", p:"Wyjaśnij krytykę Lucasa i podaj przykład polityki, która „zepsuła” własne dane."},
+  {c:"teorie", t:"Ekwiwalencja ricardiańska", en:"Ricardian equivalence", h:"Obniżka podatków finansowana długiem może nie pobudzić popytu, bo ludzie oszczędzają na przyszłe podatki.", p:"Wyjaśnij ideę i oceń, na ile realistyczne są jej założenia."},
+  {c:"teorie", t:"Twierdzenie Coase'a", en:"Coase theorem", h:"Przy zerowych kosztach transakcyjnych strony same wynegocjują efektywne rozwiązanie problemu efektów zewnętrznych, niezależnie od tego, kto ma prawa.", p:"Wyjaśnij twierdzenie i pokaż, czemu w praktyce koszty transakcyjne psują jego wnioski."},
+  {c:"teorie", t:"Poszukiwanie renty (rent-seeking)", en:"rent seeking Tullock", h:"Zabieganie o przywileje, koncesje i ochronę przed konkurencją zamiast tworzenia wartości; zasoby idą na lobbing, nie produkcję.", p:"Zdefiniuj pojęcie i podaj dwa przykłady poszukiwania renty z realnej gospodarki."},
+  {c:"teorie", t:"Teoria wyboru publicznego (Buchanan)", en:"public choice theory", h:"Politycy i urzędnicy też maksymalizują własny interes; to „polityka bez romantyzmu”, analizowana narzędziami ekonomii.", p:"Wyjaśnij główną ideę i pokaż, jak zmienia ona ocenę „zawodności państwa”."},
+  {c:"teorie", t:"Co widać i czego nie widać (Bastiat)", en:"Bastiat broken window fallacy", h:"Zbita szyba nie bogaci gospodarki: wydatek na szybę widać, a niekupiony za te pieniądze but pozostaje niewidoczny.", p:"Opowiedz przypowieść o zbitej szybie i wskaż jej współczesne wcielenia."},
+  {c:"teorie", t:"Ryzyko a niepewność (Knight)", en:"Knightian uncertainty", h:"Ryzyko da się policzyć i ubezpieczyć, niepewność jest niemierzalna; zysk przedsiębiorcy to nagroda za tę drugą.", p:"Rozróżnij oba pojęcia i wyjaśnij, czemu modele finansowe mylą jedno z drugim."},
+
+  // ── MAKRO I PARADOKSY ──
+  {c:"makro", t:"Choroba kosztów Baumola", en:"Baumol cost disease", h:"Płace rosną też tam, gdzie produktywność stoi w miejscu (orkiestra, fryzjer, edukacja), więc usługi relatywnie drożeją.", p:"Wyjaśnij mechanizm i zastosuj go do rosnących kosztów ochrony zdrowia i edukacji."},
+  {c:"makro", t:"Prawo Goodharta", en:"Goodhart's law", h:"Miara, która staje się celem, przestaje być dobrą miarą, bo ludzie zaczynają grać pod wskaźnik.", p:"Wyjaśnij prawo i podaj przykłady ze szkoły, korporacji i banku centralnego."},
+  {c:"makro", t:"Trylemat Mundella-Fleminga", en:"impossible trinity monetary policy", h:"Nie można mieć naraz sztywnego kursu, swobodnego przepływu kapitału i niezależnej polityki pieniężnej: trzeba wybrać dwa.", p:"Wyjaśnij trylemat i pokaż, co wybrała strefa euro, a co Polska."},
+  {c:"makro", t:"Dylemat Triffina", en:"Triffin dilemma", h:"Kraj emitujący walutę rezerwową świata musi zalewać go swoją walutą przez deficyty, które z czasem podkopują zaufanie do niej.", p:"Wyjaśnij dylemat na przykładzie dolara i systemu z Bretton Woods."},
+  {c:"makro", t:"Choroba holenderska", en:"Dutch disease", h:"Boom surowcowy umacnia walutę i dusi resztę eksportu; nazwa pochodzi od gazu z Groningen.", p:"Opisz mechanizm i wskaż kraje, które zachorowały, oraz takie, które się obroniły."},
+  {c:"makro", t:"Klątwa surowcowa", en:"resource curse", h:"Bogactwo złóż często idzie w parze ze słabszymi instytucjami, korupcją i wolniejszym wzrostem.", p:"Wyjaśnij paradoks i porównaj Norwegię z Wenezuelą lub Nigerią."},
+  {c:"makro", t:"Efekt Balassy-Samuelsona", en:"Balassa-Samuelson effect", h:"W bogatych krajach drogie są nawet proste usługi, bo płace ciągnie w górę wydajny sektor eksportowy.", p:"Wyjaśnij, czemu strzyżenie w Zurychu kosztuje kilka razy więcej niż w Warszawie."},
+  {c:"makro", t:"Deflacja długu (Fisher)", en:"debt deflation Fisher", h:"Spadające ceny zwiększają realny ciężar długów, wymuszają wyprzedaże i pogłębiają kryzys; diagnoza Wielkiej Depresji z 1933 r.", p:"Opisz spiralę deflacji długu krok po kroku."},
+  {c:"makro", t:"Moment Minsky'ego", en:"Minsky moment financial instability hypothesis", h:"Stabilność rodzi lekkomyślność: finansowanie przechodzi od bezpiecznego przez spekulacyjne do Ponziego, aż rynek się łamie.", p:"Opisz trzy fazy finansowania u Minsky'ego i odnieś je do kryzysu 2008."},
+  {c:"makro", t:"Sekularna stagnacja", en:"secular stagnation Summers", h:"Hipoteza chronicznego nadmiaru oszczędności nad inwestycjami, który spycha naturalną stopę procentową w okolice zera.", p:"Wyjaśnij hipotezę i oceń, czy inflacja po pandemii ją obaliła."},
+  {c:"makro", t:"Paradoks Easterlina", en:"Easterlin paradox", h:"Powyżej pewnego progu wzrost PKB kraju nie podnosi trwale deklarowanego szczęścia obywateli.", p:"Przedstaw paradoks, jedno wyjaśnienie i jeden kontrargument z nowszych badań."},
+  {c:"makro", t:"Paradoks Lucasa", en:"Lucas paradox capital flows", h:"Kapitał nie płynie z bogatych krajów do biednych, choć teoria obiecuje tam wyższe stopy zwrotu.", p:"Wyjaśnij paradoks i wskaż, co blokuje przepływ kapitału do biednych krajów."},
+  {c:"makro", t:"Pułapka średniego dochodu", en:"middle income trap", h:"Kraje doganiające tracą tempo, gdy wyczerpią proste rezerwy: tanią pracę i import technologii.", p:"Wyjaśnij pojęcie i oceń, czy grozi ono Polsce. Czym się broni?"},
+  {c:"makro", t:"Krzywa Kuznetsa", en:"Kuznets curve", h:"Hipoteza odwróconego U: nierówności najpierw rosną z rozwojem, potem maleją; dziś mocno kwestionowana przez Piketty'ego.", p:"Opisz krzywą, jej wersję środowiskową i główne zarzuty wobec obu."},
+
+  // ── FINANSE I RYNKI ──
+  {c:"fin", t:"Paradoks Grossmana-Stiglitza", en:"Grossman-Stiglitz paradox", h:"Rynek nie może być w pełni efektywny, bo wtedy nikt nie miałby motywacji, by zbierać informacje, które go efektywnym czynią.", p:"Wyjaśnij paradoks i połącz go ze sporem o inwestowanie pasywne."},
+  {c:"fin", t:"Zagadka premii za ryzyko", en:"equity premium puzzle", h:"Akcje historycznie biją obligacje o wiele mocniej, niż tłumaczy jakakolwiek rozsądna awersja do ryzyka.", p:"Przedstaw zagadkę i dwa proponowane wyjaśnienia."},
+  {c:"fin", t:"Carry trade", en:"carry trade", h:"Pożyczasz w walucie o niskiej stopie, inwestujesz w wysokiej; zarabia latami, po czym traci wszystko w tydzień.", p:"Wyjaśnij strategię, jej ryzyko i rolę jena japońskiego w tej historii."},
+  {c:"fin", t:"Contango i backwardation", en:"contango backwardation futures", h:"Kształt krzywej terminowej futures decyduje, czy rolowanie kontraktów kosztuje, czy płaci; stąd straty ETF-ów na ropę.", p:"Wyjaśnij oba stany rynku i czemu fundusz na ropę może tracić mimo stabilnych cen."},
+  {c:"fin", t:"Kryterium Kelly'ego", en:"Kelly criterion", h:"Wzór na optymalną wielkość zakładu maksymalizującą długoterminowy wzrost kapitału; za duża stawka gwarantuje ruinę.", p:"Wyjaśnij intuicję kryterium i czemu „pół Kelly'ego” bywa rozsądniejsze."},
+  {c:"fin", t:"Paradoks petersburski", en:"St. Petersburg paradox", h:"Gra o nieskończonej wartości oczekiwanej, za którą nikt nie da więcej niż kilkanaście złotych; z tej zagadki Bernoulli wywiódł użyteczność.", p:"Opisz grę, paradoks i rozwiązanie przez malejącą użyteczność krańcową."},
+  {c:"fin", t:"Ergodyczność (Peters)", en:"ergodicity economics", h:"Średnia z wielu równoległych scenariuszy to nie to samo, co los jednej osoby w czasie; ruina po drodze zmienia wszystko.", p:"Wyjaśnij różnicę między średnią zbioru a średnią w czasie na przykładzie rzutu monetą o majątek."},
+  {c:"fin", t:"Twierdzenie Modiglianiego-Millera", en:"Modigliani-Miller theorem", h:"W idealnym świecie bez podatków i bankructw struktura kapitału nie zmienia wartości firmy; realne odstępstwa mówią najwięcej.", p:"Sformułuj twierdzenie i wyjaśnij, czemu w praktyce dług jednak ma znaczenie."},
+  {c:"fin", t:"Problem agencji (Jensen-Meckling)", en:"principal-agent problem corporate", h:"Menedżer gra do innej bramki niż właściciele; stąd koszty nadzoru, opcje na akcje i spory o premie.", p:"Wyjaśnij konflikt pryncypał–agent i oceń, czy opcje menedżerskie go leczą, czy pogłębiają."},
+  {c:"fin", t:"Sekurytyzacja i transze", en:"securitization CDO tranches", h:"Z tysięcy kredytów składa się obligacje pocięte na transze o różnym ryzyku; magia dywersyfikacji zawiodła w 2008 r.", p:"Wyjaśnij, jak działa sekurytyzacja i gdzie w 2008 r. pękło założenie o niezależności ryzyk."},
+  {c:"fin", t:"CDS — swap ryzyka kredytowego", en:"credit default swap", h:"Ubezpieczenie od bankructwa emitenta, które można kupić nie posiadając jego obligacji, jak polisę na cudzy dom.", p:"Wyjaśnij działanie CDS i spór o „nagie” pozycje spekulacyjne."},
+  {c:"fin", t:"Anomalia momentum", en:"momentum anomaly finance", h:"Akcje, które rosły ostatnie miesiące, statystycznie rosną dalej; najtrwalszy cierń w boku hipotezy rynku efektywnego.", p:"Opisz anomalię i wyjaśnij, czemu tak trudno pogodzić ją z efektywnym rynkiem."},
+
+  // ── KSIĘGOWOŚĆ I OSZUSTWA ──
+  {c:"ksieg", t:"Prawo Benforda", en:"Benford's law fraud detection", h:"W naturalnych zbiorach liczb jedynka jest pierwszą cyfrą w ~30% przypadków; sfałszowane księgi łamią ten rozkład.", p:"Wyjaśnij prawo Benforda i jak audytorzy używają go do wykrywania oszustw."},
+  {c:"ksieg", t:"Model Beneisha (M-score)", en:"Beneish M-score", h:"Osiem wskaźników z raportów wykrywa spółki podkręcające wyniki; studenci użyli go, by wskazać Enron przed upadkiem.", p:"Opisz ideę modelu i dwa sygnały, które w nim ważą najwięcej."},
+  {c:"ksieg", t:"Big bath i cookie jar", en:"big bath accounting cookie jar reserves", h:"Nowy prezes „bierze kąpiel”, spisując wszystko w straty na zapas, a rezerwy-słoiki wygładzają zyski w kolejnych latach.", p:"Wyjaśnij obie techniki sterowania wynikiem i czemu rynek daje się na nie nabierać."},
+  {c:"ksieg", t:"Channel stuffing", en:"channel stuffing", h:"Upychanie towaru dystrybutorom pod koniec kwartału podbija przychody dziś kosztem przyszłych okresów.", p:"Wyjaśnij mechanizm i po czym analityk pozna go w sprawozdaniu."},
+  {c:"ksieg", t:"Kapitalizacja kosztów (WorldCom)", en:"WorldCom accounting scandal capitalization", h:"Bieżące koszty księgowane jako inwestycje zawyżyły zysk WorldComu o miliardy; wykryła to audytorka wewnętrzna.", p:"Wyjaśnij różnicę między kosztem a nakładem inwestycyjnym i jak WorldCom ją wykorzystał."},
+  {c:"ksieg", t:"Spółki celowe Enronu (SPE)", en:"Enron special purpose entities", h:"Dług i straty upychane w spółkach formalnie poza bilansem tworzyły iluzję zdrowej firmy.", p:"Opisz, jak działały wehikuły Enronu i co po skandalu zmieniło prawo (SOX)."},
+  {c:"ksieg", t:"Memoriał kontra kasa", en:"accrual vs cash accounting", h:"Zysk to opinia, gotówka to fakt: firma może być księgowo rentowna i upaść z braku płynności.", p:"Wyjaśnij różnicę obu zasad i jak zyskowna firma bankrutuje."},
+  {c:"ksieg", t:"Cykl konwersji gotówki", en:"cash conversion cycle", h:"Ile dni pieniądz „siedzi” w zapasach i należnościach, zanim wróci; Amazon miewa cykl ujemny, bo klienci płacą przed dostawcami.", p:"Wyjaśnij składniki cyklu i czemu ujemny CCC to model biznesowy sam w sobie."},
+  {c:"ksieg", t:"Pułapki EBITDA", en:"EBITDA criticism Munger", h:"„Zysk przed wszystkim, co kosztuje”: EBITDA ignoruje inwestycje odtworzeniowe, odsetki i podatki, przez co upiększa firmy.", p:"Wyjaśnij, do czego EBITDA się nadaje, a gdzie systematycznie kłamie."},
+
+  // ── RESTRUKTURYZACJA I UPADŁOŚĆ ──
+  {c:"res", t:"Firmy zombie", en:"zombie firms BIS", h:"Przedsiębiorstwa, które z zysku operacyjnego nie pokrywają nawet odsetek, a żyją dzięki rolowaniu taniego długu.", p:"Zdefiniuj firmę zombie i wyjaśnij, czemu ich mnożenie się dławi produktywność gospodarki."},
+  {c:"res", t:"Altman Z-score", en:"Altman Z-score", h:"Pięć wskaźników z bilansu prognozuje bankructwo z około dwuletnim wyprzedzeniem; klasyk z 1968 r. wciąż w użyciu.", p:"Opisz ideę modelu i jego wskaźniki. Jakie są granice takich prognoz?"},
+  {c:"res", t:"Finansowanie DIP", en:"debtor in possession financing", h:"Nowy kredyt dla firmy w restrukturyzacji dostaje pierwszeństwo spłaty; dlatego ktokolwiek chce pożyczać bankrutowi.", p:"Wyjaśnij logikę finansowania DIP i czyim kosztem jest to pierwszeństwo."},
+  {c:"res", t:"Cram-down", en:"cram down bankruptcy", h:"Sąd może zatwierdzić układ mimo sprzeciwu całej grupy wierzycieli, jeśli dostają nie mniej niż w likwidacji.", p:"Wyjaśnij mechanizm cram-down i test, który musi przejść taki układ."},
+  {c:"res", t:"Zasada bezwzględnego pierwszeństwa", en:"absolute priority rule", h:"Kaskada zaspokajania: zabezpieczeni przed niezabezpieczonymi, wierzyciele przed właścicielami; udziałowcy zwykle dostają zero.", p:"Opisz kolejność zaspokajania i spory, jakie budzi jej łamanie w praktyce."},
+  {c:"res", t:"Pre-pack", en:"pre-pack administration", h:"Sprzedaż przedsiębiorstwa uzgodniona przed formalnym otwarciem postępowania: firma działa dalej, zmienia się właściciel.", p:"Wyjaśnij zalety pre-packu i zarzut, że bywa furtką dla starych właścicieli."},
+  {c:"res", t:"Kowenanty kredytowe", en:"debt covenants breach", h:"Wskaźnikowe bezpieczniki w umowach kredytowych; ich naruszenie może postawić cały dług w natychmiastową wymagalność.", p:"Wyjaśnij, czym są kowenanty, i opisz, co dzieje się po ich złamaniu."},
+  {c:"res", t:"Fulcrum security", en:"fulcrum security restructuring", h:"Instrument w strukturze kapitału, na którym „łamie się” wartość firmy: to jego posiadacze przejmą udziały po konwersji.", p:"Wyjaśnij pojęcie i czemu fundusze distressed polują właśnie na ten papier."},
+  {c:"res", t:"Loan-to-own", en:"loan to own distressed debt", h:"Kupno długu firmy w kłopotach za ułamek wartości po to, by w restrukturyzacji przejąć nad nią kontrolę.", p:"Opisz strategię loan-to-own i konflikt interesów, jaki wnosi do negocjacji układowych."},
+  {c:"res", t:"Haircut wierzycieli", en:"creditor haircut sovereign debt", h:"Redukcja wartości wierzytelności w układzie lub restrukturyzacji długu państwa; Grecja 2012 to ponad 50%.", p:"Wyjaśnij pojęcie i dylemat: czemu wierzyciele godzą się stracić część, by nie stracić wszystkiego."},
+
+  // ── NAUKA, POLITYKA, UMYSŁ ──
+  {c:"swiat", t:"Fałszowanie preferencji (Kuran)", en:"preference falsification Kuran", h:"Ludzie publicznie kłamią o swoich poglądach pod presją społeczną; dlatego rewolucje wybuchają „znikąd” i zaskakują wszystkich.", p:"Wyjaśnij pojęcie i użyj go do wytłumaczenia nagłego upadku reżimów."},
+  {c:"swiat", t:"Okno Overtona", en:"Overton window", h:"Zakres poglądów, które w danym momencie uchodzą za dopuszczalne w debacie; przesuwa się w czasie w obie strony.", p:"Wyjaśnij pojęcie i opisz, jak celowo przesuwa się okno debaty."},
+  {c:"swiat", t:"Prawo Duvergera", en:"Duverger's law", h:"Ordynacja większościowa z okręgami jednomandatowymi pcha system ku dwóm partiom; proporcjonalna sprzyja wielopartyjności.", p:"Wyjaśnij prawo i mechanizm głosowania strategicznego, który za nim stoi."},
+  {c:"swiat", t:"Twierdzenie Arrowa", en:"Arrow impossibility theorem", h:"Żaden system wyborczy nie spełnia naraz kilku elementarnych warunków racjonalności; idealna demokracja proceduralna nie istnieje.", p:"Przedstaw twierdzenie o niemożliwości i co z niego wynika dla sporów o ordynacje."},
+  {c:"swiat", t:"Paradoks Condorceta", en:"Condorcet paradox", h:"Preferencje większości mogą być cykliczne: A wygrywa z B, B z C, a C z A, więc wynik zależy od kolejności głosowań.", p:"Pokaż paradoks na przykładzie trzech opcji i wyjaśnij, czemu daje władzę temu, kto ustala porządek obrad."},
+  {c:"swiat", t:"Teoremat środkowego wyborcy", en:"median voter theorem Hotelling", h:"Partie, jak budki z lodami na plaży Hotellinga, zbiegają się do preferencji wyborcy środka.", p:"Opowiedz model plaży i lodów, przełóż go na politykę i wskaż, kiedy przestaje działać."},
+  {c:"swiat", t:"Racjonalna ignorancja", en:"rational ignorance", h:"Nie opłaca się studiować programów wyborczych, bo pojedynczy głos niczego nie przesądza; ignorancja wyborcy jest racjonalna.", p:"Wyjaśnij pojęcie i jego niewygodne konsekwencje dla jakości demokracji."},
+  {c:"swiat", t:"Przechwycenie regulatora (Stigler)", en:"regulatory capture", h:"Urząd stworzony, by nadzorować branżę, z czasem zaczyna jej służyć: to ona ma wiedzę, prawników i oferty pracy dla urzędników.", p:"Wyjaśnij mechanizm przechwycenia i podaj przykład z rynków finansowych lub farmacji."},
+  {c:"swiat", t:"Bootleggers and Baptists", en:"bootleggers and baptists", h:"Zakazy popierają naraz moraliści i cwaniacy, którzy na nich zarabiają, jak baptyści i przemytnicy przy prohibicji.", p:"Opisz model i znajdź współczesną regulację z taką koalicją w tle."},
+  {c:"swiat", t:"Efekt kobry", en:"cobra effect perverse incentive", h:"Nagroda za martwe kobry sprawiła, że Hindusi zaczęli je hodować: bodziec osiągnął odwrotność celu.", p:"Opowiedz anegdotę i podaj dwa współczesne przykłady wypaczonych bodźców."},
+  {c:"swiat", t:"Paradoks Braessa", en:"Braess paradox", h:"Dodanie nowej drogi może pogorszyć korki dla wszystkich, bo indywidualnie racjonalne wybory psują równowagę sieci.", p:"Wyjaśnij paradoks i co mówi o budowaniu dróg oraz o sieciach w ogóle."},
+  {c:"swiat", t:"Paradoks Jevonsa", en:"Jevons paradox", h:"Wzrost efektywności wykorzystania zasobu często zwiększa jego łączne zużycie, bo tanieje jego używanie.", p:"Wyjaśnij paradoks na przykładzie węgla, LED-ów lub paliwooszczędnych aut."},
+  {c:"swiat", t:"Efekt Peltzmana", en:"Peltzman effect risk compensation", h:"Zabezpieczenia skłaniają do większego ryzyka: kierowca w pasach jedzie śmielej, a część korzyści znika.", p:"Wyjaśnij kompensację ryzyka i spór o to, jak duża jest naprawdę."},
+  {c:"swiat", t:"Płot Chestertona", en:"Chesterton's fence", h:"Nie usuwaj płotu, póki nie wiesz, po co go postawiono; reguła ostrożności wobec reform, które „oczywiście” są zbędne.", p:"Wyjaśnij zasadę i podaj przykład reformy, która zburzyła płot bez zrozumienia."},
+  {c:"swiat", t:"Prawo trywialności (bikeshedding)", en:"Parkinson law of triviality", h:"Komitet klepie reaktor w 10 minut, a o wiatę rowerową kłóci się godzinami, bo na wiacie zna się każdy.", p:"Wyjaśnij zjawisko i czemu organizacje spędzają najwięcej czasu na sprawach najmniej ważnych."},
+  {c:"swiat", t:"Żelazne prawo oligarchii (Michels)", en:"iron law of oligarchy", h:"Każda organizacja, nawet najbardziej demokratyczna, wykształca rządzącą elitę; „kto mówi organizacja, mówi oligarchia”.", p:"Przedstaw prawo Michelsa i oceń je na przykładzie partii lub związków zawodowych."},
+  {c:"swiat", t:"Paradoks Simpsona", en:"Simpson's paradox", h:"Trend widoczny w każdej podgrupie może się odwrócić po połączeniu danych; klasyk to rekrutacja w Berkeley 1973.", p:"Wyjaśnij paradoks na przykładzie i powiedz, czemu to pułapka dla dziennikarzy i analityków."},
+  {c:"swiat", t:"Błąd przeżywalności (Wald)", en:"survivorship bias Wald", h:"Wzmacniaj samoloty tam, gdzie wracające NIE mają dziur: te trafione tam nie wróciły; widzimy tylko ocalałych.", p:"Opowiedz historię Walda i pokaż ten błąd w poradnikach sukcesu oraz wynikach funduszy."},
+  {c:"swiat", t:"Regresja do średniej", en:"regression to the mean Kahneman", h:"Po skrajnym wyniku następny jest zwykle bliższy przeciętnej; stąd złudzenie, że kary działają, a pochwały psują.", p:"Wyjaśnij zjawisko i anegdotę Kahnemana o izraelskich instruktorach lotnictwa."},
+  {c:"swiat", t:"Kryzys replikacji", en:"replication crisis p-hacking", h:"Duża część głośnych wyników psychologii i medycyny nie powtarza się w ponownych badaniach; winne m.in. p-hacking i szuflady pełne null-i.", p:"Opisz kryzys replikacji, jego przyczyny i co zmienia w czytaniu nagłówków „naukowcy odkryli”."},
+  {c:"swiat", t:"Amnezja Gell-Manna", en:"Gell-Mann amnesia effect", h:"Widzisz bzdury w artykule ze swojej dziedziny, po czym przewracasz stronę i bezkrytycznie wierzysz reszcie gazety.", p:"Wyjaśnij efekt i co z niego wynika dla oceny mediów i ekspertów."},
+  {c:"swiat", t:"Gra w ultimatum", en:"ultimatum game", h:"Ludzie odrzucają darmowe pieniądze, by ukarać nieuczciwy podział; homo oeconomicus by tak nie zagrał.", p:"Opisz eksperyment, typowe wyniki i co mówią o poczuciu sprawiedliwości w ekonomii."},
+];
+
+/* ────────────────────────── stan ────────────────────────── */
+const MODES = {
+  flash: {prepOpts:[0,15,30],      talkOpts:[45,60,90],     prep:15,  talk:60},
+  prez:  {prepOpts:[60,120,180],   talkOpts:[120,180,300],  prep:120, talk:180},
+  deep:  {prepOpts:[300,600,900],  talkOpts:[180,300,420],  prep:600, talk:300},
+};
+let mode = "flash";
+let activeCats = new Set(Object.keys(CATS));
+let topic = null;
+let recent = [];
+let sound = true;
+
+let phase = "idle";           // idle | ready | prep | talk | done
+let remaining = 0, phaseTotal = 0, tickInt = null;
+
+const $ = id => document.getElementById(id);
+const CIRC = 2 * Math.PI * 104;
+$("ringFg").style.strokeDasharray = CIRC;
+$("ringFg").style.strokeDashoffset = 0;
+
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ────────────────────────── guilloche ───────────────────── */
+(function drawGuilloche(){
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 282 282");
+  const cx = 141, cy = 141;
+  const rings = [
+    {r:118, dash:"1 6",  w:.7, o:.55},
+    {r:126, dash:"14 5", w:.5, o:.4},
+    {r:133, dash:"2 3",  w:.6, o:.5},
+    {r:139, dash:"30 9", w:.4, o:.3},
+  ];
+  for (const g of rings){
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", cx); c.setAttribute("cy", cy); c.setAttribute("r", g.r);
+    c.setAttribute("fill", "none");
+    c.setAttribute("stroke", "#27392F");
+    c.setAttribute("stroke-width", g.w);
+    c.setAttribute("stroke-dasharray", g.dash);
+    c.setAttribute("opacity", g.o);
+    svg.appendChild(c);
+  }
+  $("guilloche").appendChild(svg);
+})();
+
+/* ────────────────────────── dźwięk ──────────────────────── */
+let audioCtx = null;
+function beep(freq, dur = .12, when = 0){
+  if (!sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime + when;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(.18, t + .01);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + .02);
+  } catch (e) {}
+}
+const cuePhase = () => { beep(660); beep(880, .14, .15); };
+const cueEnd   = () => { beep(660); beep(660, .12, .18); beep(990, .3, .36); };
+
+/* ────────────────────────── UI: chipsy ──────────────────── */
+function buildCatChips(){
+  const box = $("catChips");
+  box.innerHTML = "";
+  for (const [key, name] of Object.entries(CATS)){
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = name;
+    b.setAttribute("aria-pressed", activeCats.has(key));
+    b.onclick = () => {
+      if (activeCats.has(key)) {
+        if (activeCats.size === 1) return;      // zawsze min. jedna kategoria
+        activeCats.delete(key);
+      } else activeCats.add(key);
+      b.setAttribute("aria-pressed", activeCats.has(key));
+    };
+    box.appendChild(b);
+  }
+}
+
+function fmt(s){ return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }
+function fmtOpt(s){ return s < 60 ? `${s} s` : (s % 60 === 0 ? `${s/60} min` : fmt(s)); }
+
+function buildTimeChips(){
+  const m = MODES[mode];
+  $("prepLabel").textContent = mode === "deep" ? "Research" : "Przygotowanie";
+  for (const [boxId, optsKey, valKey] of [["prepChips","prepOpts","prep"], ["talkChips","talkOpts","talk"]]){
+    const box = $(boxId);
+    box.innerHTML = "";
+    for (const s of m[optsKey]){
+      const b = document.createElement("button");
+      b.className = "chip";
+      b.textContent = s === 0 ? "bez" : fmtOpt(s);
+      b.setAttribute("aria-pressed", m[valKey] === s);
+      b.onclick = () => { m[valKey] = s; buildTimeChips(); };
+      box.appendChild(b);
+    }
+  }
+}
+
+function setMode(next){
+  mode = next;
+  $("modeFlash").setAttribute("aria-pressed", mode === "flash");
+  $("modePrez").setAttribute("aria-pressed", mode === "prez");
+  $("modeDeep").setAttribute("aria-pressed", mode === "deep");
+  buildTimeChips();
+  if (phase !== "idle") resetToReady();
+  updateResearch();
+}
+$("modeFlash").onclick = () => setMode("flash");
+$("modePrez").onclick  = () => setMode("prez");
+$("modeDeep").onclick  = () => setMode("deep");
+
+$("soundBtn").onclick = () => {
+  sound = !sound;
+  $("soundBtn").textContent = sound ? "dźwięk: wł" : "dźwięk: wył";
+  $("soundBtn").setAttribute("aria-pressed", sound);
+};
+
+/* ────────────────────────── research (deep work) ────────── */
+function updateResearch(){
+  const show = mode === "deep" && topic && (phase === "ready" || phase === "prep");
+  $("research").classList.toggle("hidden", !show);
+  if (!show) return;
+  const pl = encodeURIComponent(topic.t);
+  const en = encodeURIComponent(topic.en || topic.t);
+  const links = [
+    ["Wikipedia PL", `https://pl.wikipedia.org/w/index.php?search=${pl}`],
+    ["Wikipedia EN", `https://en.wikipedia.org/w/index.php?search=${en}`],
+    ["Google",       `https://www.google.com/search?q=${pl}`],
+    ["Scholar",      `https://scholar.google.com/scholar?q=${en}`],
+    ["YouTube",      `https://www.youtube.com/results?search_query=${en}`],
+  ];
+  const box = $("researchLinks");
+  box.innerHTML = "";
+  for (const [label, url] of links){
+    const a = document.createElement("a");
+    a.href = url; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = label;
+    box.appendChild(a);
+  }
+}
+
+/* ────────────────────────── losowanie ───────────────────── */
+function pool(){
+  return TOPICS.filter(t => activeCats.has(t.c) && !recent.includes(t.t));
+}
+function drawTopic(){
+  stopTimer();
+  let p = pool();
+  if (!p.length) { recent = []; p = pool(); }
+  const next = p[Math.floor(Math.random() * p.length)];
+  recent.push(next.t);
+  if (recent.length > 10) recent.shift();
+
+  $("emptyMsg").classList.add("hidden");
+  $("topicBox").classList.remove("hidden");
+  $("hintText").classList.add("hidden");
+  $("hintBtn").textContent = "Pokaż podpowiedź";
+
+  topic = next;
+  $("topicCat").textContent = CATS[next.c];
+  $("topicTask").textContent = next.p || GENERIC_TASKS[Math.floor(Math.random() * GENERIC_TASKS.length)];
+  $("hintText").textContent = next.h;
+
+  const termEl = $("topicTerm");
+  if (reducedMotion) {
+    termEl.textContent = next.t;
+    afterDraw();
+  } else {
+    let n = 0;
+    const shuffle = setInterval(() => {
+      termEl.textContent = TOPICS[Math.floor(Math.random() * TOPICS.length)].t;
+      if (++n >= 14) { clearInterval(shuffle); termEl.textContent = next.t; afterDraw(); }
+    }, 55);
+  }
+}
+function afterDraw(){
+  phase = "ready";
+  $("stage").classList.add("hidden");
+  $("doneNote").classList.add("hidden");
+  renderActions();
+  updateResearch();
+}
+
+$("hintBtn").onclick = () => {
+  const h = $("hintText");
+  const hidden = h.classList.toggle("hidden");
+  $("hintBtn").textContent = hidden ? "Pokaż podpowiedź" : "Ukryj podpowiedź";
+};
+
+/* ────────────────────────── timer ───────────────────────── */
+function startSession(){
+  const m = MODES[mode];
+  if (m.prep > 0) startPhase("prep", m.prep);
+  else startPhase("talk", m.talk);
+}
+function startPhase(name, secs){
+  phase = name;
+  phaseTotal = secs;
+  remaining = secs;
+  $("stage").classList.remove("hidden");
+  $("doneNote").classList.add("hidden");
+  $("phaseLabel").textContent = name === "prep" ? (mode === "deep" ? "research" : "przygotowanie") : "mówisz";
+  paint();
+  renderActions();
+  updateResearch();
+  stopTimer();
+  tickInt = setInterval(tick, 1000);
+}
+function tick(){
+  remaining--;
+  if (remaining <= 0){
+    if (phase === "prep"){ cuePhase(); startPhase("talk", MODES[mode].talk); }
+    else { finish(); }
+    return;
+  }
+  if (phase === "talk" && remaining <= 5) beep(520, .06);
+  if (phase === "prep" && mode === "deep" && remaining === 60) cuePhase();  // minuta do końca researchu
+  paint();
+}
+function finish(){
+  stopTimer();
+  phase = "done";
+  remaining = 0;
+  paint();
+  cueEnd();
+  $("phaseLabel").textContent = "koniec";
+  $("doneNote").classList.remove("hidden");
+  renderActions();
+  updateResearch();
+}
+function stopTimer(){ if (tickInt) { clearInterval(tickInt); tickInt = null; } }
+function pauseResume(){
+  if (phase !== "prep" && phase !== "talk") return;
+  if (tickInt) stopTimer();
+  else tickInt = setInterval(tick, 1000);
+  renderActions();
+}
+function resetToReady(){
+  stopTimer();
+  phase = topic ? "ready" : "idle";
+  $("stage").classList.add("hidden");
+  $("doneNote").classList.add("hidden");
+  renderActions();
+  updateResearch();
+}
+function paint(){
+  $("clock").textContent = fmt(Math.max(0, remaining));
+  const frac = phaseTotal ? remaining / phaseTotal : 0;
+  $("ringFg").style.strokeDashoffset = CIRC * (1 - frac);
+  const danger = phase === "talk" && remaining <= 10 && remaining > 0;
+  $("ringFg").classList.toggle("prep", phase === "prep");
+  $("ringFg").classList.toggle("danger", danger);
+  $("clock").classList.toggle("danger", danger);
+}
+
+/* ────────────────────────── akcje ───────────────────────── */
+function renderActions(){
+  const a = $("actions");
+  a.innerHTML = "";
+  const add = (label, fn, cls = "btn") => {
+    const b = document.createElement("button");
+    b.className = cls; b.textContent = label; b.onclick = fn; a.appendChild(b);
+    return b;
+  };
+  if (phase === "idle"){
+    add("Losuj temat", drawTopic, "btn btn-primary");
+  } else if (phase === "ready"){
+    add(mode === "deep" ? "Start researchu" : "Start", startSession, "btn btn-primary");
+    add("Losuj inny", drawTopic, "btn");
+  } else if (phase === "prep"){
+    add(tickInt ? "Pauza" : "Wznów", pauseResume, "btn");
+    add(mode === "deep" ? "Kończę research, mówię" : "Pomiń przygotowanie",
+        () => { cuePhase(); startPhase("talk", MODES[mode].talk); }, "btn btn-primary");
+    add("Przerwij", resetToReady, "btn btn-ghost");
+  } else if (phase === "talk"){
+    add(tickInt ? "Pauza" : "Wznów", pauseResume, "btn btn-primary");
+    add("Zakończ", finish, "btn");
+    add("Przerwij", resetToReady, "btn btn-ghost");
+  } else if (phase === "done"){
+    add("Jeszcze raz ten temat", startSession, "btn");
+    add("Losuj kolejny", drawTopic, "btn btn-primary");
+  }
+}
+
+/* ────────────────────────── klawiatura ──────────────────── */
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "BUTTON" && e.key === " ") return;
+  if (e.key === " "){
+    e.preventDefault();
+    if (phase === "ready") startSession();
+    else if (phase === "prep" || phase === "talk") pauseResume();
+    else drawTopic();
+  }
+  if (e.key.toLowerCase() === "n") drawTopic();
+});
+
+/* ────────────────────────── start ───────────────────────── */
+buildCatChips();
+buildTimeChips();
+renderActions();
+</script>
+</body>
+</html>
